@@ -1,0 +1,36 @@
+{
+  "name": "scoreboard-server",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "migrate": "node src/db/migrate.js",
+    "seed:demo": "node src/db/seeds/demo.js",
+    "backup": "node src/db/backup.js",
+    "test": "vitest run tests/unit tests/api",
+    "test:concurrency": "vitest run tests/concurrency"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^12.0.0",
+    "dotenv": "^17.0.0",
+    "express": "^5.1.0",
+    "express-session": "^1.18.0",
+    "knex": "^3.1.0",
+    "multer": "^2.0.0",
+    "mysql2": "^3.26.6",
+    "pg": "^8.13.0",
+    "sharp": "^0.35.6",
+    "socket.io": "^4.8.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.0",
+    "supertest": "^7.0.0",
+    "vitest": "^3.2.0"
+  }
+}

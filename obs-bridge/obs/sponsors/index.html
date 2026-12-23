@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Sponsors carousel</title>
+<!--
+  Break-screen carousel for OBS: a Browser Source (Local file = this file, 1920 x 1080).
+  Transparent background. Headline "سنعود بعد قليل" at the top, sponsor row below the centre. Each sponsor is a round badge with its title
+  under it. One stops in the centre (bigger, glowing), then the row slides one place and the next
+  takes the centre. Loops forever.
+  URL options (add after the file name in OBS, e.g. index.html?hold=3&dir=ltr):
+    hold    seconds each card stays in the centre (default 2)
+    move    seconds the slide to the next card takes (default 0.8)
+    dir     rtl = cards move to the right (default, Arabic reading), ltr = move to the left
+    bottom  pin the row this many px above the bottom edge (default: just below the centre)
+    msg     headline text (default سنعود بعد قليل); msg= with nothing hides it
+    mode    step (default) or scroll = the old continuous scroll; speed = px/s for scroll (70)
+  To change the cards, edit ITEMS below (title + logo file in this folder).
+-->
+<style>
+  @font-face { font-family: 'Cairo'; font-weight: 800; src: url('fonts/cairo-arabic-800.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+  @font-face { font-family: 'Cairo'; font-weight: 800; src: url('fonts/cairo-latin-800.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+  :root { --accent: #f7931e; --disc: 360px; --gap: 110px; --move: .8s; }
+  html, body { margin: 0; background: transparent; overflow: hidden; inline-size: 1920px; block-size: 1080px; }
+  .band {
+    position: absolute; inset-inline: 0; inset-block-start: 50%; translate: 0 -50%; block-size: 600px;
+    overflow: hidden; display: flex; align-items: center;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .band { inset-block-start: 60%; }
+  .headline {
+    position: absolute; inset-inline: 0; inset-block-start: 120px; text-align: center; direction: rtl;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+    animation: hl-in 1s cubic-bezier(.2, .8, .2, 1) both;
+  }
+  .headline h1 {
+    margin: 0; font: 800 104px/1.15 'Cairo', 'Segoe UI', Tahoma, sans-serif; color: #fff; letter-spacing: 0;
+    text-shadow: 0 6px 26px rgba(0, 0, 0, .55), 0 0 40px rgba(247, 147, 30, .25);
+    animation: hl-glow 3.2s ease-in-out infinite;
+  }
+  .headline .bar { block-size: 6px; inline-size: 260px; border-radius: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent); position: relative; overflow: hidden; }
+  .headline .bar::after { content: ''; position: absolute; inset-block: 0; inline-size: 40%; background: linear-gradient(90deg, transparent, #fff, transparent); animation: hl-sweep 2.4s ease-in-out infinite; }
+  .headline.hidden { display: none; }
+  @keyframes hl-in { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
+  @keyframes hl-glow { 50% { text-shadow: 0 6px 26px rgba(0, 0, 0, .55), 0 0 60px rgba(247, 147, 30, .55); } }
+  @keyframes hl-sweep { from { inset-inline-start: -40%; } to { inset-inline-start: 100%; } }
+  .band.at-bottom { inset-block-start: auto; inset-block-end: var(--bottom); translate: none; }
+  .track { position: absolute; inset-inline-start: 0; display: flex; align-items: center; gap: var(--gap); direction: ltr; will-change: transform; }
+  .track.anim { transition: transform var(--move) cubic-bezier(.65, 0, .35, 1); }
+  .card {
+    flex: none; inline-size: calc(var(--disc) + 20px);
+    display: flex; flex-direction: column; align-items: center; gap: 22px;
+    transform: scale(.78); opacity: .45; filter: saturate(.6);
+    transition: transform var(--move) cubic-bezier(.65, 0, .35, 1), opacity var(--move), filter var(--move);
+  }
+  .card.active { transform: scale(1.12); opacity: 1; filter: none; }
+  .mode-scroll .card { transform: none; opacity: 1; filter: none; }
+  .disc {
+    inline-size: var(--disc); block-size: var(--disc); box-sizing: border-box; border-radius: 50%;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 50% 32%, rgba(38, 42, 52, .96), rgba(8, 9, 12, .96) 72%);
+    border: 7px solid var(--accent);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .5), inset 0 0 36px rgba(0, 0, 0, .65);
+    transition: box-shadow var(--move);
+  }
+  .card.active .disc { box-shadow: 0 0 0 12px rgba(247, 147, 30, .18), 0 0 70px rgba(247, 147, 30, .5), 0 14px 40px rgba(0, 0, 0, .5), inset 0 0 36px rgba(0, 0, 0, .65); }
+  .title {
+    font: 800 32px/1.25 'Cairo', 'Segoe UI', Tahoma, sans-serif; color: var(--accent); direction: rtl; white-space: nowrap;
+    padding: 4px 26px 8px; border-radius: 999px; background: rgba(8, 9, 12, .88); border: 2px solid rgba(247, 147, 30, .35);
+  }
+  .logo { display: block; max-inline-size: 296px; max-block-size: 150px; inline-size: auto; block-size: auto; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .4)); }
+  .logo.boxed { border-radius: 6px; }
+  .logo.tall { max-inline-size: 240px; max-block-size: 200px; } /* stacked logos: use more of the circle's height */
+</style>
+</head>
+<body>
+<div class="headline" id="headline"><h1 id="msg">سنعود بعد قليل</h1><div class="bar"></div></div>
+<div class="band"><div class="track" id="track"></div></div>
+<script>
+  // Edit here: title above the logo, logo file in this folder. Order = order on screen.
+  const ITEMS = [
+    { title: 'الراعي الرسمي', logo: 'sponsor-a.svg' },
+    { title: 'راعي البطولة', logo: 'sponsor-b.svg' },
+    { title: 'شريك', logo: 'sponsor-c.svg' },
+  ];
+
+  const q = new URLSearchParams(location.search);
+  const mode = q.get('mode') === 'scroll' ? 'scroll' : 'step';
+  const hold = Math.max(0.5, Number(q.get('hold')) || 2) * 1000;
+  const move = Math.max(0.2, Number(q.get('move')) || 0.8) * 1000;
+  const speed = Math.max(10, Number(q.get('speed')) || 70);
+  const toRight = (q.get('dir') || 'rtl') !== 'ltr';
+  const root = document.documentElement.style;
+  if (q.get('bottom')) { // optional: pin the row near the bottom instead of the centre
+    root.setProperty('--bottom', `${Number(q.get('bottom'))}px`);
+    document.querySelector('.band').classList.add('at-bottom');
+  }
+  root.setProperty('--move', `${move}ms`);
+  document.body.classList.add(`mode-${mode}`);
+  if (q.has('msg')) { // ?msg=نص آخر changes the headline, ?msg= (empty) hides it
+    const m = q.get('msg').trim();
+    if (m) document.getElementById('msg').textContent = m; else document.getElementById('headline').classList.add('hidden');
+  }
+
+  const track = document.getElementById('track');
+  // Moving right, the eye reads right-to-left: lay the set out reversed so it reads in ITEMS order.
+  const ordered = toRight ? [...ITEMS].reverse() : ITEMS;
+  const makeSet = () => ordered.map((it) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<div class="disc"><img class="logo${it.boxed ? ' boxed' : ''}${it.tall ? ' tall' : ''}" alt=""></div><div class="title"></div>`;
+    card.querySelector('.title').textContent = it.title;
+    card.querySelector('img').src = it.logo;
+    return card;
+  });
+  const ready = () => Promise.all([...track.querySelectorAll('img')].map((img) => img.decode().catch(() => {})));
+
+  // ---- step mode: one card in the centre, then slide one place --------------------------------
+  // The track holds 5 copies of the set; we keep the centre card inside the middle copy and, after
+  // each slide, jump (without animation) back by one set when we leave it. Copies are identical,
+  // so the jump is invisible.
+  async function runStep() {
+    const SETS = 5, n = ordered.length;
+    for (let s = 0; s < SETS; s++) track.append(...makeSet());
+    await ready(); await document.fonts.ready;
+    const cards = [...track.children];
+    const centreOf = (i) => cards[i].offsetLeft + cards[i].offsetWidth / 2;
+    // Moving right means the next card is the one to the LEFT (index - 1).
+    const step = toRight ? -1 : 1;
+    let i = 2 * n + (toRight ? n - 1 : 0); // first item of ITEMS, in the middle copy
+
+    const place = (animate) => {
+      track.classList.toggle('anim', animate);
+      track.style.transform = `translate3d(${960 - centreOf(i)}px,0,0)`;
+      cards.forEach((c, k) => c.classList.toggle('active', k === i));
+    };
+    const settle = () => { // back into the middle copy, invisibly
+      let j = i;
+      if (j < 2 * n) j += n; else if (j >= 3 * n) j -= n;
+      if (j === i) return;
+      cards.forEach((c) => { c.style.transition = 'none'; });
+      i = j; place(false);
+      void track.offsetWidth; // apply before re-enabling transitions
+      cards.forEach((c) => { c.style.transition = ''; });
+    };
+
+    place(false);
+    const tick = () => {
+      i += step; place(true);
+      setTimeout(() => { settle(); setTimeout(tick, hold); }, move);
+    };
+    setTimeout(tick, hold);
+  }
+
+  // ---- scroll mode: the old continuous marquee -------------------------------------------------
+  async function runScroll() {
+    track.replaceChildren(...makeSet());
+    await ready(); await document.fonts.ready;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    const setWidth = track.scrollWidth + gap;
+    const copies = Math.ceil((1920 * 2) / setWidth) + 1;
+    for (let k = 1; k < copies; k++) track.append(...makeSet());
+    await ready();
+    let start = null;
+    const frame = (t) => {
+      if (start === null) start = t;
+      const d = (((t - start) / 1000) * speed) % setWidth;
+      track.style.transform = `translate3d(${toRight ? d - setWidth : -d}px,0,0)`;
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  (mode === 'step' ? runStep : runScroll)();
+</script>
+</body>
+</html>

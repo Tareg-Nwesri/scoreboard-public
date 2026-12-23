@@ -1,0 +1,20 @@
+/* Version C "face-off" look: flat, square, red right / blue left, black centre. */
+:root {
+  --red: #d7263d;
+  --red-ink: #b01d31;
+  --blue: #1b6fe0;
+  --blue-ink: #1557b3;
+  --ink: #111318;
+  --ink-2: #2a2e36;
+  --muted: #4b5260;
+  --muted-2: #aab1bd;
+  --line: #e3e6eb;
+  --line-2: #cfd3da;
+  --bg: #f2f3f5;
+  --card: #fff;
+  --ok: #1d6b35;
+  --ok-2: #3ccf6e;
+  --warn: #b26b00;
+  --font-head: 'Cairo', system-ui, sans-serif;
+  --font-body: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}

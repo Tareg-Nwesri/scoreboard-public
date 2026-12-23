@@ -1,0 +1,46 @@
+{
+  "scoreboard": {
+    "url": "http://localhost:3000",
+    "slug": "current"
+  },
+  "obs": {
+    "url": "ws://127.0.0.1:4455",
+    "password": "PASTE-FROM-OBS-Tools-WebSocket-Server-Settings"
+  },
+  "control": {
+    "scene": "_Control",
+    "item": "AUTO DIRECTOR"
+  },
+  "defaultTransition": null,
+  "blockedScenes": [
+    "99 Standby",
+    "05 Break",
+    "06 Closing",
+    "01 Holding"
+  ],
+  "start": {
+    "toScene": "02 Fight",
+    "stinger": null
+  },
+  "replay": {
+    "fromScenes": [
+      "02 Fight"
+    ],
+    "scene": "07 Replay",
+    "clipInput": "Replay Clip",
+    "faceoffScene": "08 Face-off",
+    "captureDelayMs": 1500,
+    "cueOnEnd": true,
+    "slowPct": 50,
+    "slowLastSec": 3,
+    "slowBadge": {
+      "scene": "07 Replay",
+      "item": "Replay Slow Badge"
+    },
+    "returnDelayMs": 800,
+    "waitTransitionMs": 4000,
+    "clipTimeoutMs": 30000
+  },
+  "_note": "Transitions are chosen in OBS by transition-rules.lua. Highlights panel: http://127.0.0.1:4460",
+  "panelPort": 4460
+}

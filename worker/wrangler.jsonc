@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Public, read-only mirror of the scoreboard (live page, overlays, leaderboard).
+  // The Node app pushes to /api/push with a Bearer secret; viewers connect to /ws.
+  // Same name as the Worker connected in Cloudflare (Workers Builds, root directory "worker").
+  "name": "scoreboard",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/ws", "/uploads/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "DASHBOARD_HUB", "class_name": "DashboardHub" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DashboardHub"] }],
+  // Served on *.workers.dev. For your own domain, set workers_dev to false and add:
+  // "routes": [{ "pattern": "score.example.org/*", "zone_name": "example.org" }],
+  "workers_dev": true,
+  "observability": { "enabled": true }
+  // Secret (not in this file): PUSH_SECRET   ->   npx wrangler secret put PUSH_SECRET
+}

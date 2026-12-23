@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8">
+<!-- Change START to the event start time, with its UTC offset. -->
+<script>const START = '2030-01-01T18:00:00+00:00';</script>
+<style>html,body{margin:0;background:transparent;color:#fff;font:700 120px 'Segoe UI',sans-serif;display:flex;height:100vh;align-items:center;justify-content:center;text-shadow:0 4px 16px #000}</style>
+<div id="t">--:--</div>
+<script>
+const el = document.getElementById('t');
+setInterval(() => {
+  const s = Math.max(0, Math.round((Date.parse(START) - Date.now()) / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  el.textContent = s ? (h ? `${h}:${pad(m)}:${pad(r)}` : `${m}:${pad(r)}`) : 'Starting now';
+}, 250);
+</script>

@@ -1,0 +1,31 @@
+# docker compose up -d --build   ->  http://localhost:3000/admin
+# Settings come from a .env file next to this one (see .env.docker.example). Only the
+# variables below are passed in; paths inside the container are fixed by the image.
+services:
+  scoreboard:
+    build: .
+    image: scoreboard:latest
+    restart: unless-stopped
+    ports:
+      - "${SCOREBOARD_PORT:-3000}:3000"
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env (64 random characters)}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TZ: ${TZ:-UTC}
+      # Optional backup copy to the home server's MariaDB/MySQL (backup only, never read)
+      BACKUP_DB_CLIENT: ${BACKUP_DB_CLIENT:-mysql2}
+      BACKUP_DB_URL: ${BACKUP_DB_URL:-}
+      BACKUP_EVERY_MIN: ${BACKUP_EVERY_MIN:-5}
+      # Optional public mirror on Cloudflare (worker/): e.g. https://score.example.org + the push secret
+      MIRROR_URL: ${MIRROR_URL:-}
+      MIRROR_SECRET: ${MIRROR_SECRET:-}
+    volumes:
+      - scoreboard-data:/data
+    stop_grace_period: 10s
+
+volumes:
+  scoreboard-data:

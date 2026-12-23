@@ -1,0 +1,16 @@
+.git
+**/node_modules
+web/dist
+data
+server/data
+**/*.db
+**/*.db-wal
+**/*.db-shm
+.env
+.env.*
+!.env.example
+coverage
+obs-bridge
+*.cmd
+docker-data
+worker

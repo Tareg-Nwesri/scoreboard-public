@@ -1,0 +1,18 @@
+{
+  "name": "scoreboard-obs-bridge",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Drives OBS (stingers, replays) from the scoreboard's public live feed",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "obs-websocket-js": "^5.0.8",
+    "socket.io-client": "^4.8.0"
+  },
+  "engines": { "node": ">=20" }
+}

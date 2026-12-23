@@ -1,0 +1,111 @@
+/* Overlay motion. Entrances play when a graphic appears: page load, a new match, the operator's
+   layout switch, or OBS putting the source on air. Exits play before the operator's switch takes a
+   graphic away. ?anim=off on the overlay link turns every animation off. */
+:root { --ov-dir: 1; }
+[dir=rtl] { --ov-dir: -1; }
+
+.ov-anim-off, .ov-anim-off * { animation: none !important; transition: none !important; }
+.ov-wait { visibility: hidden; }
+
+/* Full board: team A comes from the inline-start screen edge, team B from the inline-end edge. */
+.ov-in .ov-centre { animation: ov-zoom-in .45s cubic-bezier(.2, .9, .25, 1) both; }
+.ov-in .ov-team-a { animation: ov-slide-in-a .6s cubic-bezier(.2, .9, .25, 1) .1s both; }
+.ov-in .ov-team-b { animation: ov-slide-in-b .6s cubic-bezier(.2, .9, .25, 1) .1s both; }
+.ov-in .ov-title { animation: ov-drop-in .45s cubic-bezier(.2, .9, .25, 1) .35s both; }
+.ov-out .ov-title { animation: ov-drop-out .25s ease-in both; }
+.ov-out .ov-team-a { animation: ov-slide-out-a .35s ease-in .05s both; }
+.ov-out .ov-team-b { animation: ov-slide-out-b .35s ease-in .05s both; }
+.ov-out .ov-centre { animation: ov-zoom-out .3s ease-in .12s both; }
+
+/* Bar: rises from the bottom, then the team panels open out from behind the scores. */
+.ov-bug-score { position: relative; z-index: 1; }
+.ov-in .ov-bug { animation: ov-rise-in .5s cubic-bezier(.2, .9, .25, 1) both; }
+.ov-in .ov-bug-a { animation: ov-open-a .45s cubic-bezier(.2, .9, .25, 1) .25s both; }
+.ov-in .ov-bug-b { animation: ov-open-b .45s cubic-bezier(.2, .9, .25, 1) .25s both; }
+.ov-in .ov-bug-top, .ov-in .ov-bug-name { animation: ov-fade-up .35s ease-out .45s both; }
+.ov-out .ov-bug { animation: ov-rise-out .4s ease-in both; }
+
+.ov-out .ov-winner { animation: ov-zoom-out .3s ease-in both; }
+
+/* Score change: the number pops in the team colour; on the full board a "+N" tag rises. */
+.ov-score { position: relative; display: inline-block; }
+.ov-pop { display: inline-block; animation: ov-pop .6s cubic-bezier(.2, .9, .25, 1); }
+.ov-delta {
+  position: absolute; left: 50%; bottom: 92%; transform: translateX(-50%);
+  font-size: .3em; line-height: 1; padding: .12em .4em; white-space: nowrap; pointer-events: none;
+  background: var(--ov-flash); color: #fff; animation: ov-delta 1.3s ease-out both;
+}
+
+/* Last 10 seconds: the clock pulses. */
+.ov-pulse { display: inline-block; animation: ov-pulse 1s ease-in-out infinite; }
+
+@keyframes ov-zoom-in { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes ov-zoom-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.8); } }
+@keyframes ov-slide-in-a { from { transform: translateX(calc(var(--ov-dir) * -130%)); } to { transform: none; } }
+@keyframes ov-slide-in-b { from { transform: translateX(calc(var(--ov-dir) * 130%)); } to { transform: none; } }
+@keyframes ov-slide-out-a { from { transform: none; } to { transform: translateX(calc(var(--ov-dir) * -130%)); } }
+@keyframes ov-slide-out-b { from { transform: none; } to { transform: translateX(calc(var(--ov-dir) * 130%)); } }
+@keyframes ov-drop-in { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: none; } }
+@keyframes ov-drop-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-100%); } }
+@keyframes ov-rise-in { from { transform: translateY(160%); } to { transform: none; } }
+@keyframes ov-rise-out { from { transform: none; } to { transform: translateY(160%); } }
+@keyframes ov-open-a { from { opacity: 0; transform: translateX(calc(var(--ov-dir) * 60%)); } to { opacity: 1; transform: none; } }
+@keyframes ov-open-b { from { opacity: 0; transform: translateX(calc(var(--ov-dir) * -60%)); } to { opacity: 1; transform: none; } }
+@keyframes ov-fade-up { from { opacity: 0; transform: translateY(30%); } to { opacity: 1; transform: none; } }
+@keyframes ov-pop {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.3); color: var(--ov-flash); }
+  60% { color: var(--ov-flash); }
+  100% { transform: scale(1); }
+}
+@keyframes ov-delta {
+  0% { opacity: 0; transform: translateX(-50%) translateY(40%); }
+  15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  75% { opacity: 1; transform: translateX(-50%) translateY(-60%); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-90%); }
+}
+@keyframes ov-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
+/* ---- End-of-match sequence (full screen): referee check, final points, winner, leaderboard ---- */
+
+/* Referee check banner under the board: drops in, then pulses until the result is confirmed. */
+.ov-check { animation: ov-check-pulse 1.4s ease-in-out infinite; }
+.ov-in .ov-check-wrap { animation: ov-drop-in .4s cubic-bezier(.2, .9, .25, 1) .45s both; }
+.ov-out .ov-check-wrap { animation: ov-drop-out .25s ease-in both; }
+@keyframes ov-check-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+/* Winner reveal. */
+.ov-in .ov-win-slab { animation: ov-win-open .55s cubic-bezier(.7, 0, .2, 1) both; }
+.ov-in .ov-win-logo { animation: ov-win-pop .7s cubic-bezier(.3, 1.6, .5, 1) .35s both; }
+.ov-in .ov-win-kicker { animation: ov-fade-up .4s ease-out .6s both; }
+.ov-in .ov-win-name { animation: ov-win-rise .55s cubic-bezier(.2, .9, .25, 1) .75s both; }
+.ov-in .ov-win-score { animation: ov-drop-in .45s cubic-bezier(.2, .9, .25, 1) 1s both; }
+.ov-win-sweep {
+  position: absolute; inset: -20% auto -20% 0; inline-size: 30%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+}
+.ov-in .ov-win-sweep { animation: ov-win-sweep 1.1s ease-in-out 1.2s both; }
+.ov-win-shard {
+  position: absolute; block-size: 7px; inset-inline-start: 0; inset-block-start: -3px; opacity: 0;
+  transform-origin: 0 50%; transform: rotate(var(--a)) translateX(0);
+}
+.ov-in .ov-win-shard { animation: ov-win-shard 1.3s cubic-bezier(.15, .8, .3, 1) calc(.45s + var(--i) * 25ms) both; }
+.ov-out .ov-win { animation: ov-zoom-out .35s ease-in both; }
+@keyframes ov-win-open { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes ov-win-pop { 0% { opacity: 0; transform: scale(0) rotate(-25deg); } 100% { opacity: 1; transform: none; } }
+@keyframes ov-win-rise { from { opacity: 0; transform: translateY(60%); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0); } }
+@keyframes ov-win-sweep { from { transform: translateX(-120%) skewX(-18deg); } to { transform: translateX(460%) skewX(-18deg); } }
+@keyframes ov-win-shard {
+  0% { opacity: 0; transform: rotate(var(--a)) translateX(10px) scaleX(.2); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scaleX(1); }
+}
+
+/* Leaderboard: header drops, then the rows slide in one after another (60 ms apart). */
+.ov-in .ov-lb-head { animation: ov-win-open .45s cubic-bezier(.7, 0, .2, 1) .2s both; }
+.ov-in .ov-lb-row { animation: ov-row-in .45s cubic-bezier(.2, .9, .25, 1) calc(.45s + var(--i) * 60ms) both; }
+.ov-out .ov-lb-row { animation: ov-row-out .25s ease-in calc(var(--i) * 25ms) both; }
+.ov-out .ov-lb-head { animation: ov-drop-out .25s ease-in both; }
+@keyframes ov-row-in { from { opacity: 0; transform: translateX(calc(var(--ov-dir) * -40px)); } to { opacity: 1; transform: none; } }
+@keyframes ov-row-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(calc(var(--ov-dir) * 40px)); } }
