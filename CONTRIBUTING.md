@@ -4,8 +4,8 @@ Bug reports and pull requests are welcome. For a large change, open an issue fir
 
 ```bash
 npm install
-npm run seed:demo   # optional demo event
-npm run dev         # server :3000 + web :5173
+npm run seed:demo -- demo en   # optional demo event in English
+npm run dev                    # server :3000 + web :5173
 ```
 
 Before opening a pull request, run:
