@@ -38,11 +38,11 @@ git clone https://github.com/Tareg-Nwesri/scoreboard-public.git scoreboard
 cd scoreboard
 npm install
 npm run build
-npm run seed:demo
+npm run seed:demo -- demo en
 npm start
 ```
 
-`seed:demo` makes a sample event (with Arabic team names) and prints the **admin password** and the links
+`seed:demo -- demo en` makes a sample event in English (leave out `-- demo en` for Arabic) and prints the **admin password** and the links
 for four referees and an operator. Copy them: they are shown only once.
 
 Open http://localhost:3000/admin and sign in as `admin`. The button at the top switches between Arabic and
@@ -112,7 +112,7 @@ for example `http://192.168.1.20:3000`. If port 3000 is taken, set `SCOREBOARD_P
 | See the log | `docker compose logs -f` |
 | Stop / start | `docker compose stop` / `docker compose start` |
 | Update after `git pull` | `docker compose up -d --build` |
-| Add the demo event | `docker compose exec scoreboard node src/db/seeds/demo.js` |
+| Add the demo event | `docker compose exec scoreboard node src/db/seeds/demo.js demo en` (or without `demo en` for Arabic) |
 
 The data is in the `scoreboard-data` volume and survives restarts and rebuilds.
 **`docker compose down -v` deletes all of it.**
@@ -490,8 +490,8 @@ pages aren't on the mirror. Referee and admin links stay on the event server. Te
 
 ```bash
 npm install
-npm run seed:demo   # optional
-npm run dev         # server on :3000, web on http://localhost:5173 with live reload
+npm run seed:demo -- demo en   # optional; without "-- demo en" it is in Arabic
+npm run dev                    # server on :3000, web on http://localhost:5173 with live reload
 ```
 
 ```bash
